@@ -19,7 +19,7 @@ jinju-bungbbang-map/
 ├── style.css             디자인 (크림 아이보리 + 캐러멜 + 팥 브라운 + 세이지 민트)
 ├── app.js                상태 계산 · 지도 마커/클러스터 · 필터 · 제보 · 저장소
 ├── data.js               가게 61곳 데이터 (좌표 · 메뉴 · 가격 · 영업시간)
-├── config.js             Supabase URL/키 설정 (지금은 비어 있음)
+├── config.js             Supabase URL/키 설정 (연결됨: 실시간 공유 모드)
 ├── supabase-schema.sql   테이블 + RLS 정책
 ├── supabase-seed.sql     기본 61곳 넣기 (여러 번 실행해도 안전)
 └── vendor/               Leaflet 1.9.4 (js · css · 이미지)

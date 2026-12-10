@@ -89,6 +89,15 @@ create policy reports_insert_anon on public.spot_reports
 -- 수정·삭제는 열지 않습니다(익명 사용자가 남의 가게를 바꾸지 못하도록).
 -- 정리가 필요하면 대시보드(service_role)에서 하세요.
 
+-- ── 3.5. 테이블 권한 부여 (RLS와 별개로 필요) ─────────────────────────────
+-- RLS 정책은 '허용 범위'를 정하고, 실제 접근 권한은 GRANT가 줍니다.
+-- 새 Supabase 프로젝트는 새 테이블에 anon 권한을 자동으로 주지 않으므로,
+-- 이미 스키마를 만든 뒤라면 이 블록만 따로 한 번 더 실행해 주세요.
+grant usage on schema public to anon, authenticated;
+grant select on public.spots, public.spot_reports to anon, authenticated;
+grant insert on public.spots, public.spot_reports to anon, authenticated;
+grant usage, select on all sequences in schema public to anon, authenticated;
+
 -- ── 4. (선택) 진짜 실시간 구독을 켜고 싶을 때 ─────────────────────────────
 -- 아래 두 줄의 주석을 풀면 Supabase Realtime 이벤트도 받을 수 있습니다.
 -- 앱은 기본적으로 20초 폴링을 쓰므로 없어도 동작합니다.
