@@ -609,7 +609,7 @@ window.SPOTS = [
   "name": "중앙시장 입구 먹을래싸갈래 앞",
   "cat": "toast",
   "area": "jungang",
-  "addr": "진주대로 881 (중앙시장 입구)",
+  "addr": "진주대로1070번길 3 (중앙시장 입구)",
   "loc": "중앙시장 입구 · 먹을래싸갈래 앞",
   "menus": [
    "붕어빵",
@@ -627,11 +627,11 @@ window.SPOTS = [
    "?"
   ],
   "phone": null,
-  "note": "",
+  "note": "먹을래싸갈래(진주대로1070번길 3) 앞 자리예요.",
   "src": "12/5 저녁 제보(제이래빗)",
   "acc": "landmark",
-  "lat": 35.194313,
-  "lng": 128.085206
+  "lat": 35.195094,
+  "lng": 128.083917
  },
  {
   "id": "enapeanut",
@@ -682,11 +682,11 @@ window.SPOTS = [
  },
  {
   "id": "peanut_pyeong",
-  "name": "땅콩당 인생땅콩빵 (평안동 본점)",
+  "name": "땅콩당 인생땅콩빵 (본점)",
   "cat": "toast",
   "area": "jungang",
-  "addr": "평안동",
-  "loc": "평안동 본점",
+  "addr": "진주대로 1074 1층 (대안동)",
+  "loc": "중앙시장 인근 · 진주대로 1074 1층",
   "menus": [
    "땅콩빵"
   ],
@@ -702,11 +702,11 @@ window.SPOTS = [
    "?"
   ],
   "phone": null,
-  "note": "",
-  "src": "12/7 땅콩빵 정리",
-  "acc": "area",
-  "lat": 35.197291,
-  "lng": 128.082899
+  "note": "본점 주소는 진주대로 1074 1층(대안동)이에요.",
+  "src": "12/7 땅콩빵 정리 · 주소 재확인",
+  "acc": "exact",
+  "lat": 35.195453,
+  "lng": 128.083744
  },
  {
   "id": "geobugi",
@@ -790,8 +790,8 @@ window.SPOTS = [
   "name": "수정동 분식박스",
   "cat": "bungeo",
   "area": "jungang",
-  "addr": "수정동",
-  "loc": "수정동 · 붕호빵까지 있는 집",
+  "addr": "장대로 78 1층 (수정동)",
+  "loc": "수정동 장대로 78 · 붕호빵까지 있는 집",
   "menus": [
    "팥",
    "슈크림",
@@ -814,9 +814,9 @@ window.SPOTS = [
   "phone": null,
   "note": "모음글 댓글로 들어온 제보예요.",
   "src": "12/9 저녁 카페 제보",
-  "acc": "area",
-  "lat": 35.197604,
-  "lng": 128.085723
+  "acc": "exact",
+  "lat": 35.198117,
+  "lng": 128.086475
  },
  {
   "id": "bujahot",
@@ -1166,6 +1166,7 @@ window.SPOTS = [
   "cat": "toast",
   "area": "chojeon",
   "addr": "",
+  "addr": "초북로 77 (엠코타운 더이스턴파크 정문)",
   "loc": "초전동 · 엠코타운 더이스턴파크 정문 GS25 옆",
   "menus": [
    "딸기크레페",
@@ -1186,9 +1187,9 @@ window.SPOTS = [
   "phone": null,
   "note": "월요일은 서진주 먹자골목, 주말엔 순천 등 다른 지역으로 가요.",
   "src": "모음글 + 12/5 제보",
-  "acc": "area",
-  "lat": 35.205377,
-  "lng": 128.116539
+  "acc": "exact",
+  "lat": 35.21275,
+  "lng": 128.10835
  },
  {
   "id": "matket",
@@ -1196,7 +1197,8 @@ window.SPOTS = [
   "cat": "bungeo",
   "area": "chojeon",
   "addr": "",
-  "loc": "초전동 (상세 위치 확인 중)",
+  "addr": "초장로114번길 10 1층 (초전동)",
+  "loc": "초전동 · 초장로114번길 10 (맛켓)",
   "menus": [
    "붕어빵"
   ],
@@ -1214,9 +1216,9 @@ window.SPOTS = [
   "phone": null,
   "note": "",
   "src": "카페 모음글 12/5",
-  "acc": "area",
-  "lat": 35.204951,
-  "lng": 128.116691
+  "acc": "exact",
+  "lat": 35.209606,
+  "lng": 128.110362
  },
  {
   "id": "enahodu",
@@ -1350,6 +1352,7 @@ window.SPOTS = [
   "cat": "bungeo",
   "area": "chojeon",
   "addr": "",
+  "addr": "초북로 55 앞 (초전 해모로 4단지)",
   "loc": "화요일 해모로4 정문 앞 · 일요일 힐스 정문 맞은편",
   "menus": [
    "씨앗호떡"
@@ -1369,8 +1372,8 @@ window.SPOTS = [
   "note": "요일마다 자리가 바뀌는 트럭이에요.",
   "src": "카페 모음글 12/5",
   "acc": "landmark",
-  "lat": 35.1757,
-  "lng": 128.117797
+  "lat": 35.21191,
+  "lng": 128.10981
  },
  {
   "id": "haedam",
@@ -1531,11 +1534,11 @@ window.SPOTS = [
    "?"
   ],
   "phone": null,
-  "note": "2026년 10월 30일 문 연 새 가게예요.",
+  "note": "2026년 10월 30일 문 연 새 가게예요. 상가B동 1층(더벤티 옆) 기준 좌표입니다.",
   "src": "카페 모음글 12/5",
-  "acc": "exact",
-  "lat": 35.169719,
-  "lng": 128.133444
+  "acc": "landmark",
+  "lat": 35.1686,
+  "lng": 128.1338
  },
  {
   "id": "yogeoen",
@@ -1562,9 +1565,9 @@ window.SPOTS = [
   "phone": null,
   "note": "",
   "src": "12/6 제보",
-  "acc": "landmark",
-  "lat": 35.168188,
-  "lng": 128.13342
+  "acc": "exact",
+  "lat": 35.168637,
+  "lng": 128.13467
  },
  {
   "id": "hoduenang",

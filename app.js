@@ -209,9 +209,21 @@
       var rows = res[0] || [];
       var byId = {};
       rows.forEach(function (r) { if (isFinite(+r.lat) && isFinite(+r.lng)) byId[r.id] = rowToSpot(r); });
+
+      /* 기본 등록 가게(data.js)는 서버 행보다 data.js 쪽을 먼저 믿습니다.
+         서버의 기본 행은 수정 권한이 없어 좌표를 고칠 수 없기 때문입니다.
+         이웃이 새로 제보한 가게(user_added)만 서버 값을 그대로 씁니다. */
+      var baseById = {};
+      (window.SPOTS || []).forEach(function (s) { baseById[s.id] = s; });
+
+      var merged = [], seen = {};
+      Object.keys(byId).forEach(function (k) {
+        var remote = byId[k], base = baseById[k];
+        merged.push(!remote.userAdded && base ? base : remote);
+        seen[k] = 1;
+      });
       // 원격 목록에 없는 기본 데이터는 그대로 남겨 둡니다(시드 전에도 완전하게 보이도록).
-      var merged = Object.keys(byId).map(function (k) { return byId[k]; });
-      (window.SPOTS || []).forEach(function (s) { if (!byId[s.id]) merged.push(s); });
+      (window.SPOTS || []).forEach(function (s) { if (!seen[s.id]) merged.push(s); });
 
       var reps = {};
       (res[1] || []).forEach(function (r) {
