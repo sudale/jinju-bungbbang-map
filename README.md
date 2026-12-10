@@ -3,7 +3,7 @@
 진주·사천의 붕어빵, 호떡, 어묵, 계란빵, 토스트 노점을 **지도에서 한눈에** 보고,
 동네 이웃이 **"지금 있어요"** 를 남겨 실시간으로 확인하는 모바일 우선 웹앱입니다.
 당근 카페 `진주 붕빵·분식·길거리간식 지도`의 모음글(2026-12-05, 38곳)과 이후 제보를 합쳐
-**61곳**을 담았습니다.
+**64곳**을 담았습니다.
 
 - 프레임워크·빌드 없음: 정적 파일 그대로 올리면 끝 (Netlify / Vercel / GitHub Pages)
 - 지도: Leaflet + OpenStreetMap (API 키 불필요, `vendor/`에 라이브러리 동봉)
@@ -18,10 +18,10 @@ jinju-bungbbang-map/
 ├── index.html            화면 뼈대 (헤더 · 지도 · 목록 · 필터 시트 · 제보 모달)
 ├── style.css             디자인 (크림 아이보리 + 캐러멜 + 팥 브라운 + 세이지 민트)
 ├── app.js                상태 계산 · 지도 마커/클러스터 · 필터 · 제보 · 저장소
-├── data.js               가게 61곳 데이터 (좌표 · 메뉴 · 가격 · 영업시간)
+├── data.js               가게 64곳 데이터 (좌표 · 메뉴 · 가격 · 영업시간)
 ├── config.js             Supabase URL/키 설정 (연결됨: 실시간 공유 모드)
 ├── supabase-schema.sql   테이블 + RLS 정책
-├── supabase-seed.sql     기본 61곳 넣기 (여러 번 실행해도 안전)
+├── supabase-seed.sql     기본 64곳 넣기 (여러 번 실행해도 안전)
 └── vendor/               Leaflet 1.9.4 (js · css · 이미지)
 ```
 
@@ -92,7 +92,7 @@ git push -u origin main
 
 1. https://supabase.com 에서 새 프로젝트 만들기 (무료 플랜으로 충분)
 2. 왼쪽 **SQL Editor** → `supabase-schema.sql` 내용 전체를 붙여넣고 **RUN**
-3. 이어서 `supabase-seed.sql` 내용을 붙여넣고 **RUN** → 기본 61곳이 들어갑니다
+3. 이어서 `supabase-seed.sql` 내용을 붙여넣고 **RUN** → 기본 64곳이 들어갑니다
 4. **Project Settings → Data API** 의 `Project URL`, **API Keys** 의 `anon public` 키를 복사
 5. `config.js` 에 붙여넣기
 
@@ -180,7 +180,7 @@ python3 build_data.py         # 표로 정리한 내용 → data.js 생성
 python3 tools/check.py        # 로컬 서버 띄우고 화면·기능 검증 + 미리보기 스크린샷
 ```
 
-`tools/check.py`는 61곳 렌더, 검색, 필터(카테고리·동네), 클러스터 확대, `있어요` 반응,
+`tools/check.py`는 64곳 렌더, 검색, 필터(카테고리·동네), 클러스터 확대, `있어요` 반응,
 즐겨찾기, 제보 등록, 마커 팝업, 뷰 전환을 자동으로 확인합니다.
 (개발 PC에 `pip install playwright && playwright install chromium` 이 필요합니다.
 `geocode.py`는 이 저장소를 만든 환경의 `maps` 명령을 쓰므로, 다른 곳에서는 좌표를 직접 고치면 됩니다.)
