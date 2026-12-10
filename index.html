@@ -1,0 +1,178 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#FFFBF3">
+<meta name="description" content="진주·사천 붕어빵, 호떡, 어묵, 계란빵, 토스트 파는 곳을 지도에서 한눈에. 동네 이웃이 실시간으로 '있어요'를 남기는 간식 지도.">
+<title>진주 붕빵지도 — 동네 간식 지도</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E%F0%9F%90%9F%3C/text%3E%3C/svg%3E">
+<link rel="stylesheet" href="vendor/leaflet.css">
+<link rel="stylesheet" href="style.css">
+</head>
+<body data-view="map">
+
+<div class="app">
+
+  <!-- ── 브랜드 헤더 ── -->
+  <header class="masthead">
+    <div class="brand">
+      <span class="brand-mark" aria-hidden="true">🐟</span>
+      <div class="brand-text">
+        <h1>진주 붕빵지도</h1>
+        <p class="tagline">동네 붕어빵·호떡·어묵, 지금 어디서 굽는지</p>
+      </div>
+    </div>
+    <div class="stamp" id="liveStamp" title="최근 3시간 안에 이웃이 '있어요'를 남긴 가게">
+      <span class="stamp-label" id="stampLabel">오늘 영업</span>
+      <span class="stamp-value"><b id="stampCount">0</b><i>곳</i></span>
+    </div>
+  </header>
+
+  <!-- ── 실시간 소식 띠 ── -->
+  <div class="livestrip" id="liveStrip">
+    <span class="dot" aria-hidden="true"></span>
+    <span class="strip-text" id="stripText">동네 이웃의 실시간 제보를 기다리는 중이에요</span>
+  </div>
+
+  <!-- ── 검색 · 필터 · 뷰 전환 ── -->
+  <div class="toolbar">
+    <label class="search">
+      <span class="search-icon" aria-hidden="true">🔍</span>
+      <input id="q" type="search" inputmode="search" autocomplete="off"
+             placeholder="가게·메뉴·동네 검색" aria-label="가게 검색">
+      <button class="search-clear" id="qClear" type="button" aria-label="검색어 지우기" hidden>✕</button>
+    </label>
+
+    <button class="filter-btn" id="filterBtn" type="button" aria-haspopup="dialog">
+      <span aria-hidden="true">🧺</span> 필터
+      <span class="filter-count" id="filterCount" hidden>0</span>
+    </button>
+
+    <div class="viewswitch" role="group" aria-label="보기 방식">
+      <span class="viewswitch-thumb" aria-hidden="true"></span>
+      <button type="button" data-view-set="map" class="is-on">지도</button>
+      <button type="button" data-view-set="list">목록</button>
+    </div>
+  </div>
+
+  <!-- ── 본문 ── -->
+  <main class="stage">
+
+    <section class="mapwrap" aria-label="간식 지도">
+      <div id="map"></div>
+      <div class="map-tools">
+        <button type="button" id="fitBtn" title="전체 보기">⤢ 전체</button>
+      </div>
+      <div class="legend">
+        <span><i class="lg lg-live"></i>지금 있어요</span>
+        <span><i class="lg lg-open"></i>오늘 영업</span>
+        <span><i class="lg lg-off"></i>휴무·미확인</span>
+      </div>
+    </section>
+
+    <section class="listwrap" aria-label="가게 목록">
+      <div class="booktabs" role="tablist" aria-label="목록 분류">
+        <button role="tab" data-tab="all" class="is-on" aria-selected="true">전체 <em id="cntAll">0</em></button>
+        <button role="tab" data-tab="open" aria-selected="false">오늘 영업 <em id="cntOpen">0</em></button>
+        <button role="tab" data-tab="fav" aria-selected="false">즐겨찾기 <em id="cntFav">0</em></button>
+      </div>
+      <p class="list-note" id="listNote"></p>
+      <div class="cards" id="cards"></div>
+    </section>
+
+  </main>
+
+  <footer class="foot">
+    <p class="foot-main">이 지도는 동네 이웃의 제보로 채워집니다 🐟</p>
+    <p class="foot-sub">
+      가게 정보 기준 2026-12-05 모음글 + 이후 제보 ·
+      <a href="https://cafe.daangn.com/jinju-bungsegwo" target="_blank" rel="noopener">당근 카페 '진주 붕빵·분식·길거리간식 지도'</a>
+    </p>
+  </footer>
+
+  <button class="fab" id="openReport" type="button">
+    <span aria-hidden="true">＋</span> 가게 제보
+  </button>
+</div>
+
+<!-- ── 필터 시트 ── -->
+<div class="backdrop" id="filterBackdrop" hidden></div>
+<section class="sheet" id="filterSheet" role="dialog" aria-modal="true" aria-labelledby="filterTitle" hidden>
+  <div class="sheet-grab" aria-hidden="true"></div>
+  <header class="sheet-head">
+    <h2 id="filterTitle">어떤 간식이 땡기세요?</h2>
+    <button class="icon-btn" type="button" data-close-filter aria-label="필터 닫기">✕</button>
+  </header>
+
+  <div class="sheet-body">
+    <h3 class="sheet-sub">메뉴</h3>
+    <div class="cattiles" id="catTiles"></div>
+
+    <h3 class="sheet-sub">동네</h3>
+    <div class="areachips" id="areaChips"></div>
+  </div>
+
+  <footer class="sheet-foot">
+    <button class="ghost" type="button" id="filterReset">초기화</button>
+    <button class="primary" type="button" id="filterDone"><span id="filterDoneCount">0곳 보기</span></button>
+  </footer>
+</section>
+
+<!-- ── 가게 제보 모달 ── -->
+<div class="backdrop" id="reportBackdrop" hidden></div>
+<section class="modal" id="reportModal" role="dialog" aria-modal="true" aria-labelledby="reportTitle" hidden>
+  <header class="modal-head">
+    <h2 id="reportTitle">가게 제보하기</h2>
+    <button class="icon-btn" type="button" data-close-report aria-label="제보 닫기">✕</button>
+  </header>
+  <form id="reportForm" class="modal-body" novalidate>
+    <label class="field">
+      <span>가게 이름 <b>*</b></span>
+      <input name="name" required maxlength="40" placeholder="예) 칠암동 왕붕어빵">
+    </label>
+    <div class="field-row">
+      <label class="field">
+        <span>동네 <b>*</b></span>
+        <select name="area" required></select>
+      </label>
+      <label class="field">
+        <span>메뉴 <b>*</b></span>
+        <select name="cat" required></select>
+      </label>
+    </div>
+    <label class="field">
+      <span>위치 설명 <b>*</b></span>
+      <input name="loc" required maxlength="80" placeholder="예) 칠암동 사거리 GS25 앞">
+    </label>
+    <label class="field">
+      <span>대표 메뉴 <i>(선택, 쉼표로 구분)</i></span>
+      <input name="menus" maxlength="60" placeholder="예) 팥, 슈크림, 호떡">
+    </label>
+    <div class="field-row">
+      <label class="field">
+        <span>가격 <i>(선택)</i></span>
+        <input name="price" maxlength="50" placeholder="예) 3개 2,000원">
+      </label>
+      <label class="field">
+        <span>제보자 이름 <i>(선택)</i></span>
+        <input name="nick" maxlength="20" placeholder="지나가던 이웃">
+      </label>
+    </div>
+    <label class="field">
+      <span>메모 <i>(선택)</i></span>
+      <textarea name="memo" rows="2" maxlength="240" placeholder="예) 오후 3시부터 나와요, 무인 계산"></textarea>
+    </label>
+    <p class="form-hint">제보한 가게는 지도에 <b>동네 중심</b>으로 표시되고, 목록에는 위치 설명이 그대로 적혀요. 확인되는 대로 정확한 자리를 잡아 둘게요.</p>
+    <button class="primary wide" type="submit">지도에 올리기</button>
+  </form>
+</section>
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script src="vendor/leaflet.js"></script>
+<script src="config.js"></script>
+<script src="data.js"></script>
+<script src="app.js"></script>
+</body>
+</html>

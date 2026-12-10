@@ -1,0 +1,11 @@
+# 개발용 스크립트·검증 이미지 (배포 대상 아님)
+tools/
+build_data.py
+geocode.py
+geocode_fix.py
+geocode.json
+preview_*.png
+
+# 기타
+.DS_Store
+__pycache__/
