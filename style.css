@@ -346,7 +346,98 @@ body[data-view="list"] .viewswitch-thumb { transform: translateX(100%); }
   box-shadow: 0 6px 16px -12px rgba(59,35,20,.6);
   font-size: 10.5px;
   color: var(--brown-2);
+  transition: opacity .18s;
 }
+/* 선택 카드가 올라오면 범례는 잠시 숨깁니다(버튼과 겹치지 않게) */
+.mapwrap.has-pin .legend { opacity: 0; pointer-events: none; }
+
+/* ── 선택한 핀 카드: 지도 아래에 붙는 요약 카드 ── */
+.pinsheet {
+  position: absolute;
+  z-index: 820;                 /* 지도 핀·팝업 판보다 위 */
+  left: 10px; right: 10px;
+  bottom: 11px;
+  max-width: 520px;
+  max-height: 62%;
+  margin: 0 auto;
+  border: 1.5px solid var(--line);
+  border-radius: 16px;
+  background: var(--paper);
+  box-shadow: 0 20px 44px -18px rgba(59,35,20,.62),
+              0 1px 0 rgba(255,255,255,.9) inset;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  animation: pinUp .2s cubic-bezier(.3,.9,.3,1);
+}
+@keyframes pinUp { from { transform: translateY(15px); opacity: .25; } to { transform: none; opacity: 1; } }
+
+.pincard { display: grid; grid-template-columns: 52px minmax(0, 1fr); }
+
+.pc-stub {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  padding: 9px 2px;
+  background: linear-gradient(180deg, #FFF7E8 0%, #FBE7CB 100%);
+  border-right: 1.5px dashed #E0C8A7;
+}
+.pc-emoji { font-size: 19px; line-height: 1; }
+.pc-cat {
+  max-width: 100%;
+  overflow: hidden;
+  font-size: 8px;
+  font-weight: 800;
+  letter-spacing: -.1px;
+  color: #A57F55;
+  white-space: nowrap;
+}
+.pincard.is-live .pc-stub { background: linear-gradient(180deg, #F1FAF5 0%, #DFF0E8 100%); }
+.pincard.is-live .pc-cat { color: #4E8A6E; }
+
+.pc-body { padding: 9px 11px 10px; min-width: 0; }
+
+.pc-head { display: flex; align-items: center; gap: 3px; }
+.pc-head h3 {
+  flex: 1 1 auto;
+  min-width: 0;
+  margin: 0;
+  font-size: 14.5px;
+  font-weight: 800;
+  letter-spacing: -.35px;
+  line-height: 1.25;
+  word-break: keep-all;
+}
+.pc-head .fav { width: 24px; height: 24px; font-size: 13px; }
+.pc-close {
+  flex: 0 0 auto;
+  width: 24px; height: 24px;
+  display: grid; place-items: center;
+  border: 0;
+  border-radius: 50%;
+  background: var(--gray-soft);
+  color: var(--brown-2);
+  font-size: 11px;
+  line-height: 1;
+}
+.pc-close:active { transform: scale(.94); }
+
+.pincard .ticket-loc { margin-top: 2px; }
+.pincard .menu-chips { margin-top: 6px; }
+.pc-meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 3px 9px;
+  margin-top: 7px;
+  padding-top: 7px;
+  border-top: 1.5px dashed var(--line-2);
+}
+.pc-foot { display: flex; align-items: center; gap: 6px; margin-top: 7px; }
+.pc-foot .reacts { margin-left: auto; }
+.pc-foot .react { height: 26px; }
+
 .legend span { display: inline-flex; align-items: center; gap: 4px; }
 .lg { width: 9px; height: 9px; border-radius: 50%; display: inline-block; }
 .lg-live { background: var(--mint); box-shadow: 0 0 0 3px rgba(45,138,97,.16); }
@@ -976,6 +1067,8 @@ body[data-view="list"] .viewswitch-thumb { transform: translateX(100%); }
   transition: opacity .2s, transform .2s;
 }
 .toast.is-on { opacity: 1; transform: translate(-50%, 0); }
+/* 선택 카드가 떠 있으면 토스트는 카드 위로 올립니다(카드 버튼을 가리지 않게) */
+body.has-pin .toast { bottom: calc(var(--pin-top, 80px) + 8px); }
 
 /* ─────────────────────────  반응형  ───────────────────────── */
 
@@ -987,6 +1080,8 @@ body[data-view="list"] .viewswitch-thumb { transform: translateX(100%); }
   body[data-view="map"] .foot { display: none; }
   body[data-view="map"] .app { padding-bottom: 0; }
   .listwrap { padding-top: 4px; }
+  /* 모바일: 선택 카드를 지도 아래쪽에, 제보 버튼과는 살짝 띄우기 */
+  .pinsheet { left: 9px; right: 9px; bottom: 24px; max-width: none; max-height: 62%; }
 }
 
 /* 데스크톱: 지도 + 목록 2단 */
@@ -1013,6 +1108,7 @@ body[data-view="list"] .viewswitch-thumb { transform: translateX(100%); }
   .cards { gap: 12px; }
   .cattiles { grid-template-columns: repeat(4, minmax(0, 1fr)); }
   .fab { right: calc((100vw - 1180px) / 2 + 30px); bottom: 30px; }
+  .pinsheet { left: 14px; right: 14px; bottom: 14px; max-width: 560px; }
   .app { padding-bottom: 84px; }  .sheet {
     left: 50%;
     top: 50%;

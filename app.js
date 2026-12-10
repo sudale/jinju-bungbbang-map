@@ -340,13 +340,72 @@
     });
   }
 
-  function popupHtml(spot) {
-    var st = statusOf(spot);
-    var cls = st.key === 'live' ? 'live' : st.key === 'open' ? 'open' : 'off';
-    return '<p class="pop-name">' + esc(spot.name) + '</p>' +
-      '<p class="pop-row"><span class="status status--' + cls + '">' + esc(st.label) + '</span></p>' +
-      (spot.price && spot.price !== '가격 미확인' ? '<p class="pop-row pop-price">' + esc(spot.price) + '</p>' : '') +
-      '<p class="pop-row">' + esc(spot.loc || spot.addr || '') + '</p>';
+  /* ── 선택한 핀 카드 ──
+     지도 위의 작은 팝업 대신, 지도 아래 카드에서 정보와 버튼을 모두 다룹니다.
+     (팝업이 지도를 가리지 않게 하고, 손가락으로 누를 곳을 한 군데로 모읍니다) */
+  function spotById(id) {
+    for (var i = 0; i < state.spots.length; i++) {
+      if (state.spots[i].id === id) return state.spots[i];
+    }
+    return null;
+  }
+
+  function pinOpen() {
+    var sheet = $('#pinSheet');
+    return !!sheet && !sheet.hidden;
+  }
+
+  function paintPin(spot) {
+    var body = $('#pinSheetBody');
+    if (body) body.innerHTML = spot ? pinCardHtml(spot) : '';
+    if (pinOpen()) setTimeout(syncPinRoom, 30);
+  }
+
+  /* 카드 높이를 재서 토스트가 카드 위에 뜨게 합니다. */
+  function syncPinRoom() {
+    var sheet = $('#pinSheet');
+    if (!sheet || sheet.hidden) return;
+    var r = sheet.getBoundingClientRect();
+    if (!r.height) return;
+    document.documentElement.style.setProperty('--pin-top', Math.round(window.innerHeight - r.top) + 'px');
+  }
+
+  function showPin(spot, pan) {
+    if (!spot) return;
+    paintPin(spot);
+    var sheet = $('#pinSheet');
+    if (sheet) { sheet.hidden = false; sheet.scrollTop = 0; }
+    var wrap = $('.mapwrap');
+    if (wrap) wrap.classList.add('has-pin');
+    document.body.classList.add('has-pin');
+    setTimeout(syncPinRoom, 260);      // 올라오는 동작이 끝난 뒤 한 번 더 재기
+    if (pan) keepPinVisible(spot);
+  }
+
+  function hidePin() {
+    var sheet = $('#pinSheet');
+    if (sheet) sheet.hidden = true;
+    paintPin(null);
+    var wrap = $('.mapwrap');
+    if (wrap) wrap.classList.remove('has-pin');
+    document.body.classList.remove('has-pin');
+    document.documentElement.style.removeProperty('--pin-top');
+  }
+
+  /* 고른 가게 핀이 카드에 가리지 않도록, 가려진 만큼만 지도를 밀어 줍니다. */
+  function keepPinVisible(spot) {
+    setTimeout(function () {
+      if (!map || !spot) return;
+      var m = markers[spot.id];
+      var ll = m ? m.getLatLng() : L.latLng(spot.lat, spot.lng);
+      var sheet = $('#pinSheet');
+      var room = (sheet && !sheet.hidden) ? sheet.offsetHeight + 16 : 0;
+      map.panInside(ll, {
+        paddingTopLeft: [26, 26],
+        paddingBottomRight: [26, room + 26],
+        animate: true, duration: 0.28
+      });
+    }, 60);
   }
 
   function initMap() {
@@ -362,6 +421,8 @@
       /* 묶음은 '확대 단계'에서만 달라지므로 moveend에는 다시 그리지 않습니다.
          (팝업이 자동 이동으로 닫히는 것을 막고, 이동 중 핀이 흔들리지 않게) */
       map.on('zoomend', function () { drawPins(); });
+      /* 지도 빈 곳을 탭하면 선택 카드를 닫습니다. */
+      map.on('click', function () { if (state.activeId) clearSelection(); });
       zoomHandlerOn = true;
     }
   }
@@ -422,11 +483,10 @@
       var m = L.marker([pos[0], pos[1]], {
         icon: iconFor(spot, st, active), riseOnHover: true, title: spot.name
       });
-      m.bindPopup(function () { return popupHtml(spot); }, { closeButton: true, maxWidth: 232 });
       m.on('click', function (e) {
-        L.DomEvent.stopPropagation(e);       // 지도 클릭으로 팝업이 바로 닫히지 않게
+        L.DomEvent.stopPropagation(e);   // 지도 클릭으로 방금 연 카드가 바로 닫히지 않게
         setActive(spot.id, true);
-        m.openPopup();
+        showPin(spot, true);
       });
       m.addTo(clusterLayer);
       m._spot = spot;
@@ -471,21 +531,32 @@
     map.fitBounds(b, { padding: [36, 36], maxZoom: 16 });
   }
 
-  function setActive(id, scroll) {
-    state.activeId = id;
+  /* 선택 표시(핀 확대 + 목록 카드 테두리)만 다시 칠합니다. */
+  function paintActive() {
     $$('.ticket').forEach(function (el) {
-      el.classList.toggle('is-active', el.dataset.id === id);
+      el.classList.toggle('is-active', el.dataset.id === state.activeId);
     });
-    /* 아이콘을 다시 만들면 방금 연 팝업이 닫히므로, 클래스만 바꿔 줍니다. */
+    /* 아이콘을 다시 만들면 방금 고른 핀이 흔들리므로, 클래스만 바꿔 줍니다. */
     Object.keys(markers).forEach(function (mid) {
       var el = markers[mid].getElement && markers[mid].getElement();
       var pin = el && el.querySelector('.pin');
-      if (pin) pin.classList.toggle('is-active', mid === id);
+      if (pin) pin.classList.toggle('is-active', mid === state.activeId);
     });
+  }
+
+  function setActive(id, scroll) {
+    state.activeId = id;
+    paintActive();
     if (scroll && listVisible()) {
       var card = $('.ticket[data-id="' + id + '"]');
       if (card) card.scrollIntoView({ behavior: 'smooth', block: 'center' });
     }
+  }
+
+  function clearSelection() {
+    state.activeId = null;
+    paintActive();
+    hidePin();
   }
 
   function listVisible() {
@@ -541,6 +612,52 @@
             '</div>' +
           '</div>' +
           '<p class="ticket-src">' + esc(spot.src || '카페 모음글') + '</p>' +
+        '</div>' +
+      '</article>';
+  }
+
+  /* 지도 아래 선택 카드 — 목록 티켓과 같은 결을 유지한 요약 카드 */
+  function pinCardHtml(spot) {
+    var st = statusOf(spot);
+    var cat = CAT_BY[spot.cat] || CAT_BY.toast;
+    var fav = !!store.favs[spot.id];
+    var hc = hereCount(spot.id);
+    var own = store.own[spot.id];
+    var ownRecent = own && (Date.now() - own.at < 20 * 60000);
+    var menus = (spot.menus || []).slice(0, 5).map(function (m) {
+      return '<span>' + esc(m) + '</span>';
+    }).join('');
+    var priceUnknown = !spot.price || spot.price === '가격 미확인';
+    var areaLabel = AREA_BY[spot.area] ? AREA_BY[spot.area].label : '';
+
+    return '' +
+      '<article class="pincard' + (st.key === 'live' ? ' is-live' : '') + '" data-id="' + esc(spot.id) + '">' +
+        '<span class="pc-stub"><span class="pc-emoji">' + cat.emoji + '</span>' +
+          '<span class="pc-cat">' + esc(cat.stub) + '</span></span>' +
+        '<div class="pc-body">' +
+          '<div class="pc-head">' +
+            '<h3>' + esc(spot.name) + '</h3>' +
+            '<button class="fav' + (fav ? ' is-on' : '') + '" type="button" data-fav="' + esc(spot.id) + '" ' +
+              'aria-label="즐겨찾기" aria-pressed="' + (fav ? 'true' : 'false') + '">' + (fav ? '🧡' : '🤍') + '</button>' +
+            '<button class="pc-close" type="button" data-pin-close aria-label="선택한 가게 닫기">✕</button>' +
+          '</div>' +
+          '<p class="ticket-loc"><span class="pin-dot">◍</span>' + esc(spot.loc || spot.addr || '위치 설명 없음') +
+            (areaLabel ? ' · ' + esc(areaLabel) : '') + '</p>' +
+          (menus ? '<div class="menu-chips">' + menus + '</div>' : '') +
+          '<div class="pc-meta">' +
+            '<span class="price' + (priceUnknown ? ' is-unknown' : '') + '">' + esc(spot.price || '가격 미확인') + '</span>' +
+            '<span class="hours">' + esc(spot.hoursText || '영업시간 미확인') + '</span>' +
+          '</div>' +
+          (spot.note ? '<p class="ticket-note">' + esc(spot.note) + '</p>' : '') +
+          '<div class="pc-foot">' +
+            statusChip(st) +
+            '<div class="reacts">' +
+              '<button class="react react-here' + (ownRecent && own.kind === 'here' ? ' is-done' : '') + '" type="button" ' +
+                'data-react="here" data-id="' + esc(spot.id) + '">👍 있어요' +
+                (hc ? ' <span class="react-count">' + hc + '</span>' : '') + '</button>' +
+              '<button class="react react-gone" type="button" data-react="gone" data-id="' + esc(spot.id) + '">문 닫음</button>' +
+            '</div>' +
+          '</div>' +
         '</div>' +
       '</article>';
   }
@@ -611,6 +728,13 @@
     fc.textContent = active;
 
     $('#filterDoneCount').textContent = filtered.length + '곳 보기';
+
+    // 선택 카드: 필터·검색에서 빠졌으면 닫고, 남아 있으면 최신 상태로 다시 칠합니다.
+    if (state.activeId) {
+      var act = spotById(state.activeId);
+      if (!act || !matches(act)) clearSelection();
+      else if (pinOpen()) paintPin(act);
+    }
 
     if (keepMap) {
       updatePinsOnly();
@@ -831,8 +955,10 @@
       closeFilters(); render(); fitVisible();
     });
 
-    // 카드: 즐겨찾기 / 리액션 / 카드 클릭
-    $('#cards').addEventListener('click', function (e) {
+    // 카드: 즐겨찾기 / 리액션 / 카드 클릭 (목록 티켓과 지도 밑 선택 카드가 같은 규칙을 씁니다)
+    function onCardClick(e) {
+      if (e.target.closest('[data-pin-close]')) { clearSelection(); return; }
+
       var fav = e.target.closest('[data-fav]');
       if (fav) {
         var on = store.toggleFav(fav.dataset.fav);
@@ -842,21 +968,26 @@
       }
       var react = e.target.closest('[data-react]');
       if (react) {
-        var id = react.dataset.id;
-        var own = store.own[id];
-        if (own && Date.now() - own.at < 20000) { toast('방금 남기셨어요. 조금 뒤에 다시 눌러주세요'); return; }
-        store.addReport(id, react.dataset.react);
+        var rid = react.dataset.id;
+        var mine = store.own[rid];
+        if (mine && Date.now() - mine.at < 20000) { toast('방금 남기셨이요. 조금 뒤에 다시 눌러주세요'); return; }
+        store.addReport(rid, react.dataset.react);
         render();
         toast(react.dataset.react === 'here' ? '있어요 표시를 남겼어요 👍' : '문 닫았어요 표시를 남겼어요');
         return;
       }
       var card = e.target.closest('.ticket');
       if (card) {
-        setActive(card.dataset.id, false);
         var pid = card.dataset.id;
+        var spot = spotById(pid);
+        setActive(pid, false);
         if (markers[pid] && state.view === 'map') map.panTo(markers[pid].getLatLng(), { animate: true });
+        /* PC 2단 뷰: 목록 카드를 눌러도 지도 밑에 같은 카드가 떠서 바로 누를 수 있게 */
+        if (spot && listVisible()) showPin(spot, false);
       }
-    });
+    }
+    $('#cards').addEventListener('click', onCardClick);
+    $('#pinSheetBody').addEventListener('click', onCardClick);
 
     // 제보 모달
     $('#openReport').addEventListener('click', openReport);
@@ -872,11 +1003,13 @@
       if (e.key !== 'Escape') return;
       if (!$('#reportModal').hidden) closeReport();
       else if (!$('#filterSheet').hidden) closeFilters();
+      else if (state.activeId) clearSelection();
     });
 
     // 화면 크기 변경 시 지도 크기 갱신
     window.addEventListener('resize', function () {
       if (map) map.invalidateSize();
+      if (pinOpen()) syncPinRoom();
     });
   }
 
